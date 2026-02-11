@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>单位转换器 - 毫米/英寸 | 千克/磅</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .converters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .converter-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .converter-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-right: 15px;
+        }
+
+        .card-icon.length {
+            background: #e3f2fd;
+        }
+
+        .card-icon.weight {
+            background: #f0f4c3;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .converter-card.length .input-group input:focus {
+            border-color: #2196f3;
+        }
+
+        .converter-card.weight .input-group input:focus {
+            border-color: #fbc02d;
+        }
+
+        .arrow {
+            text-align: center;
+            font-size: 24px;
+            color: #999;
+            margin: 15px 0;
+        }
+
+        .output-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .output-value {
+            width: 100%;
+            padding: 12px 16px;
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .formula {
+            margin-top: 20px;
+            padding: 12px 16px;
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .converter-card.length .formula {
+            border-left-color: #2196f3;
+        }
+
+        .converter-card.weight .formula {
+            border-left-color: #fbc02d;
+        }
+
+        .reference-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .reference-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 25px;
+        }
+
+        .reference-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .reference-box {
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .reference-box h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .reference-box.length {
+            border-left-color: #2196f3;
+        }
+
+        .reference-box.weight {
+            border-left-color: #fbc02d;
+        }
+
+        .reference-box ul {
+            list-style: none;
+        }
+
+        .reference-box li {
+            padding: 6px 0;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .reference-box li:before {
+            content: "→ ";
+            color: #667eea;
+            font-weight: 600;
+            margin-right: 6px;
+        }
+
+        .reference-box.weight li:before {
+            color: #fbc02d;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .converters {
+                gap: 20px;
+            }
+
+            .converter-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔄 单位转换器</h1>
+            <p>毫米 ↔ 英寸 | 千克 ↔ 磅</p>
+        </div>
+
+        <!-- Converters -->
+        <div class="converters">
+            <!-- Length Converter -->
+            <div class="converter-card length">
+                <div class="card-header">
+                    <div class="card-icon length">📏</div>
+                    <div class="card-title">长度转换</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="mm-input">毫米 (mm)</label>
+                    <input 
+                        type="number" 
+                        id="mm-input" 
+                        placeholder="输入毫米数值"
+                        oninput="convertLength()"
+                    >
+                </div>
+
+                <div class="arrow">⇅</div>
+
+                <div class="output-group">
+                    <label for="inch-output">英寸 (inch)</label>
+                    <div class="output-value" id="inch-output">-</div>
+                </div>
+
+                <div class="formula">
+                    📌 转换公式：1 英寸 = 25.4 毫米
+                </div>
+            </div>
+
+            <!-- Weight Converter -->
+            <div class="converter-card weight">
+                <div class="card-header">
+                    <div class="card-icon weight">⚖️</div>
+                    <div class="card-title">重量转换</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="kg-input">千克 (kg)</label>
+                    <input 
+                        type="number" 
+                        id="kg-input" 
+                        placeholder="输入千克数值"
+                        oninput="convertWeight()"
+                    >
+                </div>
+
+                <div class="arrow">⇅</div>
+
+                <div class="output-group">
+                    <label for="lb-output">磅 (lb)</label>
+                    <div class="output-value" id="lb-output">-</div>
+                </div>
+
+                <div class="formula">
+                    📌 转换公式：1 千克 = 2.20462 磅
+                </div>
+            </div>
+        </div>
+
+        <!-- Reference Section -->
+        <div class="reference-section">
+            <h2 class="reference-title">📚 常用转换参考</h2>
+            <div class="reference-grid">
+                <div class="reference-box length">
+                    <h4>长度转换示例</h4>
+                    <ul>
+                        <li>25.4 mm = 1 inch</li>
+                        <li>50.8 mm = 2 inches</li>
+                        <li>304.8 mm = 12 inches (1 foot)</li>
+                        <li>914.4 mm = 36 inches (1 yard)</li>
+                        <li>1000 mm ≈ 39.37 inches</li>
+                    </ul>
+                </div>
+                <div class="reference-box weight">
+                    <h4>重量转换示例</h4>
+                    <ul>
+                        <li>1 kg ≈ 2.20 lbs</li>
+                        <li>50 kg ≈ 110.23 lbs</li>
+                        <li>70 kg ≈ 154.32 lbs</li>
+                        <li>80 kg ≈ 176.37 lbs</li>
+                        <li>100 kg ≈ 220.46 lbs</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function convertLength() {
+            const mmInput = document.getElementById('mm-input').value;
+            const inchOutput = document.getElementById('inch-output');
+
+            if (mmInput) {
+                const mm = parseFloat(mmInput);
+                const inch = (mm / 25.4).toFixed(4);
+                inchOutput.textContent = inch;
+            } else {
+                inchOutput.textContent = '-';
+            }
+        }
+
+        function convertWeight() {
+            const kgInput = document.getElementById('kg-input').value;
+            const lbOutput = document.getElementById('lb-output');
+
+            if (kgInput) {
+                const kg = parseFloat(kgInput);
+                const lb = (kg * 2.20462).toFixed(4);
+                lbOutput.textContent = lb;
+            } else {
+                lbOutput.textContent = '-';
+            }
+        }
+    </script>
+</body>
+</html>
